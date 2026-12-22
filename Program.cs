@@ -6,8 +6,14 @@ class Program
     // Пример: 95, 93, 90, 97, 100, 97 → 95,33…
     static double Average(TeamResult t)
     {
-        // TODO: напишите решение здесь
+        if (t == null || t.Days == null || t.Days.Length == 0)
         return 0;
+
+        int sum = 0;
+        for (int i = 0; i < t.Days.Length; i++)
+            sum += t.Days[i];
+
+        return (double)sum / t.Days.Length;
     }
 
     // 2) Отсортируйте массив teams прямо на месте: по убыванию среднего балла (Average),
@@ -15,7 +21,30 @@ class Program
     //    Сортировку напишите сами (например, пузырьком); Array.Sort и LINQ не используйте.
     static void SortByAverage(TeamResult[] teams)
     {
-        // TODO: напишите решение здесь
+        if (teams == null || teams.Length < 2)
+            return;
+
+        for (int i = 0; i < teams.Length - 1; i++)
+        {
+            for (int j = 0; j < teams.Length - 1 - i; j++)
+            {
+                double avgA = Average(teams[j]);
+                double avgB = Average(teams[j + 1]);
+
+                bool needSwap = false;
+                if (avgA < avgB)
+                    needSwap = true;
+                else if (avgA == avgB && teams[j].Team > teams[j + 1].Team)
+                    needSwap = true;
+
+                if (needSwap)
+                {
+                    TeamResult temp = teams[j];
+                    teams[j] = teams[j + 1];
+                    teams[j + 1] = temp;
+                }
+            }
+        }
     }
 
     // 3) Места в рейтинге для уже отсортированного массива: places[i] — место команды teams[i].
@@ -24,8 +53,21 @@ class Program
     // Пример: средние 95, 90, 90, 85 → места 1, 2, 2, 4
     static int[] Places(TeamResult[] teams)
     {
-        // TODO: напишите решение здесь
+        if (teams == null || teams.Length == 0)
         return new int[0];
+
+        int[] places = new int[teams.Length];
+        places[0] = 1;
+
+        for (int i = 1; i < teams.Length; i++)
+        {
+            if (Average(teams[i]) == Average(teams[i - 1]))
+                places[i] = places[i - 1];
+            else
+                places[i] = i + 1;
+        }
+
+        return places;
     }
 
     static void Main()
